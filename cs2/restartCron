@@ -1,0 +1,6 @@
+#! /bin/bash
+
+players=$(curl -s https://cs2dashboard.monib.xyz/api/server-info | jq ".players.online")
+if [ "$players" -eq 0 ]; then
+    cd /home/lov432/dockers/compose/cs2/ && docker-compose restart linuxgsm
+fi

@@ -35,15 +35,15 @@ notify_failure() {
 trap 'notify_failure' ERR
 
 # === Pihole Backup ===
-if [[ $(date +%u) == "6" ]] || [[ $(date +%u) == "3" ]]; then
-  echo "Pihole backup..."
-
-  PIBACKUP=$(ssh -oStrictHostKeyChecking=no -oBatchMode=yes root@192.168.1.23 pihole-FTL --teleporter)
-  scp -oStrictHostKeyChecking=no -oBatchMode=yes root@192.168.1.23:$PIBACKUP $BACKUP_DIR/pihole/pi-hole_pihole_teleporter.zip
-  ssh -oStrictHostKeyChecking=no -oBatchMode=yes root@192.168.1.23 rm $PIBACKUP
-
-  echo ""
-fi
+#if [[ $(date +%u) == "6" ]] || [[ $(date +%u) == "3" ]]; then
+#  echo "Pihole backup..."
+#
+#  PIBACKUP=$(ssh -oStrictHostKeyChecking=no -oBatchMode=yes root@192.168.1.23 pihole-FTL --teleporter)
+#  scp -oStrictHostKeyChecking=no -oBatchMode=yes root@192.168.1.23:$PIBACKUP $BACKUP_DIR/pihole/pi-hole_pihole_teleporter.zip
+#  ssh -oStrictHostKeyChecking=no -oBatchMode=yes root@192.168.1.23 rm $PIBACKUP
+#
+#  echo ""
+#fi
 
 # === OpenWRT Backup ===
 if [[ $(date +%u) == "6" ]] || [[ $(date +%u) == "3" ]]; then

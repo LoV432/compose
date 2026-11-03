@@ -1,0 +1,31 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    restart: always
+    # ports:
+    #   - '127.0.0.1:5678:5678'
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.${SERVICE_N8N}.rule=Host(`${HOST_N8N}`)'
+      - 'traefik.http.routers.${SERVICE_N8N}.entrypoints=websecure,websecure-public'
+      - 'traefik.http.routers.${SERVICE_N8N}.tls.certresolver=production'
+      - 'traefik.http.routers.${SERVICE_N8N}.tls.domains[0].main=*.monib.xyz'
+      - 'traefik.docker.network=traefik_proxy'
+    environment:
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_HOST=${HOST_N8N}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - N8N_RUNNERS_ENABLED=true
+      - NODE_ENV=production
+      - WEBHOOK_URL=https://${HOST_N8N}/
+      - GENERIC_TIMEZONE=Asia/Karachi
+      - TZ=Asia/Karachi
+    volumes:
+      - ${HOME}/dockers/dockers_data/n8n/data:/home/node/.n8n
+    networks:
+      - traefik_proxy
+
+networks:
+  traefik_proxy:
+    external: true

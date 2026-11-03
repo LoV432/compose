@@ -1,0 +1,74 @@
+services:
+  linuxgsm:
+    image: gameservermanagers/gameserver:cs2 # Use the 'cs2' tag for the CS2 server
+    container_name: cs2server
+    restart: unless-stopped
+    environment:
+      # Specify the game server to install
+      - GAMESERVER=cs2server
+      # Set your Game Server Login Token (GSLT)
+      - GSLT=${SRCDS_TOKEN} 
+    volumes:
+      # Mount a local directory to persist server data
+      - /mnt/cs2:/data 
+    ports:
+      - "27015:27015/tcp"
+      - "27015:27015/udp"
+    networks:
+      cs2:
+        ipv4_address: 10.0.50.2
+    healthcheck:
+      test: ["CMD", "/app/entrypoint-healthcheck.sh"]
+      interval: 30m
+      timeout: 1m
+      start_period: 2m
+      retries: 1
+
+  cs2dashboard:
+    image: lov432/cs2-dashboard:latest
+    container_name: cs2dashboard
+    networks:
+      cs2:
+        ipv4_address: 10.0.50.3
+      traefik_proxy:
+    volumes:
+      - ./dashboard-config:/app/config
+    environment:
+      - MAXMIND_LICENSE_KEY=${MAXMIND_LICENSE_KEY}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${SERVICE}.rule=Host(`${HOST}`)"
+      - "traefik.http.routers.${SERVICE}.entrypoints=websecure"
+      - "traefik.http.routers.${SERVICE}.tls.certresolver=production"
+      - "traefik.http.routers.${SERVICE}.tls.domains[0].main=*.monib.xyz"
+      - "traefik.http.routers.${SERVICE}.middlewares=authelia@docker"
+      - "traefik.docker.network=traefik_proxy"
+    restart: unless-stopped
+
+  db:
+    image: mysql
+    container_name: cs2-db
+    user: 1000:1000
+    volumes:
+      - $HOME/dockers/dockers_data/cs2/db:/var/lib/mysql
+    environment:
+      - 'MYSQL_ROOT_PASSWORD=${SQL_ROOT_PASSWORD}'
+      - 'MYSQL_DATABASE=${SQL_DATABASE}'
+      - 'MYSQL_USER=${SQL_USER}'
+      - 'MYSQL_PASSWORD=${SQL_PASSWORD}'
+    ports:
+      - 3306:3306
+    networks:
+      cs2:
+        ipv4_address: 10.0.50.4
+    restart: always
+
+networks:
+  cs2:
+    name: cs2
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.50.0/24
+  traefik_proxy:
+    external: true

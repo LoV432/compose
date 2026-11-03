@@ -1,0 +1,35 @@
+services:
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    restart: unless-stopped
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.${SERVICE}.rule=Host(`${HOST}`)'
+      - 'traefik.http.routers.${SERVICE}.entrypoints=websecure'
+      - 'traefik.http.routers.${SERVICE}.tls.certresolver=production'
+      - 'traefik.http.routers.${SERVICE}.tls.domains[0].main=*.monib.xyz'
+      - 'traefik.http.routers.${SERVICE}.tls.domains[1].main=monib.xyz'
+      - 'traefik.docker.network=traefik_proxy'
+    volumes:
+      - ${HOME}/dockers/dockers_data/paperless/data:/usr/src/paperless/data
+      - /mnt/paperless/media:/usr/src/paperless/media
+      - ${HOME}/dockers/dockers_data/paperless/export:/usr/src/paperless/export
+      - /mnt/paperless/consume:/usr/src/paperless/consume
+    networks:
+      traefik_proxy:
+      default:
+    environment:
+      PAPERLESS_REDIS: redis://:${PAPERLESS_REDIS}@192.168.1.31:6379
+      PAPERLESS_REDIS_PREFIX: paperless
+      PAPERLESS_DBHOST: 192.168.1.31
+      PAPERLESS_DBPASS: ${PAPERLESS_DBPASS}
+      PAPERLESS_URL: https://paperless.monib.xyz
+      PAPERLESS_CSRF_TRUSTED_ORIGINS: https://paperless.monib.xyz
+      PAPERLESS_CONSUMER_POLLING: 1
+      PAPERLESS_CONSUMER_POLLING_INTERVAL: 60
+      PAPERLESS_OCR_LANGUAGES: eng urd
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
+
+networks:
+  traefik_proxy:
+    external: true

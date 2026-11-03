@@ -161,7 +161,8 @@ services:
         ipv4_address: 172.1.0.7
       traefik_proxy:
     extra_hosts:
-        - emby.monib.xyz:192.168.1.22
+        - emby.monib.xyz:192.168.1.30
+        - jellyfin.monib.xyz:192.168.1.30
     restart: unless-stopped
 
   decluttarr:
@@ -206,6 +207,10 @@ services:
       SONARR: >
         - base_url: "http://sonarr:8989"
           api_key: "${DECLUTTARR_SONARR_KEY}"
+
+      RADARR: >
+        - base_url: "http://radarr:7878"
+          api_key: "${DECLUTTARR_RADARR_KEY}"
 
       ## qBitorrent
       #QBITTORRENT_URL: http://qbit:8080

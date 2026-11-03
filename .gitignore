@@ -4,3 +4,6 @@
 *.env*
 /traefik/authelia
 traefik/config/dynamic_traefik.yaml
+crms/odoo/odoo_pg_pass
+cs2/dashboard-config/config.toml
+mitm/mitmproxy/

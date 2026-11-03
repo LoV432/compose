@@ -18,6 +18,7 @@ services:
     volumes:
       - ${HOME}/dockers/dockers_data/jellyfin/:/config
       - /mnt/media:/media
+      - ${HOME}/dockers/dockers_backup/jellyfin/:/config/data/data/backups
     devices:
       - /dev/dri:/dev/dri
     networks:

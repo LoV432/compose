@@ -1,0 +1,21 @@
+services:
+  openspeedtest:
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.${OPENSPEEDTEST_SERVICE}.rule=Host(`${OPENSPEEDTEST_HOST}`)'
+      - 'traefik.http.routers.${OPENSPEEDTEST_SERVICE}.entrypoints=websecure,websecure-public'
+      - 'traefik.http.routers.${OPENSPEEDTEST_SERVICE}.tls.certresolver=production'
+      - 'traefik.http.routers.${OPENSPEEDTEST_SERVICE}.tls.domains[0].main=*.monib.xyz'
+      - 'traefik.http.services.${OPENSPEEDTEST_SERVICE}.loadbalancer.server.port=3000'
+      - 'traefik.docker.network=traefik_proxy'
+    networks:
+      traefik_proxy:
+    # ports:
+    #   - '3000:3000'
+    #   - '3001:3001'
+    image: openspeedtest/latest
+    restart: unless-stopped
+
+networks:
+  traefik_proxy:
+    external: true

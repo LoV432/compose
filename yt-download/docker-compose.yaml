@@ -19,9 +19,7 @@ services:
       - 'traefik.http.routers.${SERVICE}.entrypoints=websecure,websecure-public'
       - 'traefik.http.routers.${SERVICE}.tls.certresolver=production'
       - 'traefik.http.routers.${SERVICE}.tls.domains[0].main=*.monib.xyz'
-      - 'traefik.http.routers.${SERVICE}.middlewares=download-public-headers'
-      - 'traefik.http.middlewares.download-headers.headers.customresponseheaders.Cache-Control=no-cache,no-store,must-revalidate'
-      - 'traefik.http.routers.${SERVICE}.middlewares=authelia@docker,download-headers'
+      - 'traefik.http.routers.${SERVICE}.middlewares=authelia@docker'
       - 'traefik.docker.network=traefik_proxy'
 
 networks:

@@ -26,7 +26,7 @@ Docker host 192.168.1.30 (was .22) · OpenWrt router 192.168.1.1 · dumb APs .10
 | Network | Subnet | Defined in | Static IPs |
 |---|---|---|---|
 | traefik_proxy | 10.0.10.0/24 | traefik | traefik .254 |
-| arr-apps | 172.1.0.0/28 | arr | sonarr .2, qbit .3, radarr .5, flaresolverr .6, jellyseerr .7, prowlarr .8, decluttarr .9 |
+| arr-apps | 10.0.20.0/28 | arr | sonarr .2, qbit .3, radarr .5, flaresolverr .6, jellyseerr .7, prowlarr .8, decluttarr .9 |
 | cs2 | 10.0.50.0/24 | cs2 | linuxgsm .2, dashboard .3, mysql .4 |
 
 ## Stacks

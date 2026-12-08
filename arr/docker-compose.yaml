@@ -6,7 +6,7 @@ services:
     networks:
       traefik_proxy:
       arr-apps:
-        ipv4_address: 172.1.0.2
+        ipv4_address: 10.0.20.2
     environment:
       - PUID=1000
       - PGID=1000
@@ -31,7 +31,7 @@ services:
     networks:
       traefik_proxy:
       arr-apps:
-        ipv4_address: 172.1.0.5
+        ipv4_address: 10.0.20.5
     environment:
       - PUID=1000
       - PGID=1000
@@ -59,7 +59,7 @@ services:
       - TZ=Europe/London
     networks:
       arr-apps:
-        ipv4_address: 172.1.0.6
+        ipv4_address: 10.0.20.6
     restart: unless-stopped
 
   prowlarr:
@@ -82,7 +82,7 @@ services:
     networks:
       traefik_proxy:
       arr-apps:
-        ipv4_address: 172.1.0.8
+        ipv4_address: 10.0.20.8
     # ports:
     #   - 9696:9696
     restart: unless-stopped
@@ -92,7 +92,7 @@ services:
   #   container_name: qbit
   #   networks:
   #     arr-apps:
-  #       ipv4_address: 172.1.0.3
+  #       ipv4_address: 10.0.20.3
   #     traefik_proxy:
   #   environment:
   #     - PUID=1000
@@ -121,7 +121,7 @@ services:
     read_only: true
     networks:
       arr-apps:
-        ipv4_address: 172.1.0.3
+        ipv4_address: 10.0.20.3
       traefik_proxy:
     volumes:
       - /mnt/media:/media
@@ -158,7 +158,7 @@ services:
       - ${HOME}/dockers/dockers_data/arr/jellyseerr:/app/config
     networks:
       arr-apps:
-        ipv4_address: 172.1.0.7
+        ipv4_address: 10.0.20.7
       traefik_proxy:
     extra_hosts:
         - emby.monib.xyz:192.168.1.30
@@ -224,7 +224,7 @@ services:
 
     networks:
       arr-apps:
-        ipv4_address: 172.1.0.9
+        ipv4_address: 10.0.20.9
       traefik_proxy:
 
 networks:
@@ -233,6 +233,6 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.1.0.0/28
+        - subnet: 10.0.20.0/28
   traefik_proxy:
     external: true

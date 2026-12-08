@@ -7,6 +7,7 @@ services:
       - 'traefik.http.routers.${OPENSPEEDTEST_SERVICE}.tls.certresolver=production'
       - 'traefik.http.routers.${OPENSPEEDTEST_SERVICE}.tls.domains[0].main=*.monib.xyz'
       - 'traefik.http.services.${OPENSPEEDTEST_SERVICE}.loadbalancer.server.port=3000'
+      - 'traefik.http.routers.${OPENSPEEDTEST_SERVICE}.middlewares=authelia@docker'
       - 'traefik.docker.network=traefik_proxy'
     networks:
       traefik_proxy:

@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: 'traefik:v3.6.1'
+    image: 'traefik:v3.7'
     hostname: 'traefik'
     container_name: 'traefik'
     ports:
@@ -35,7 +35,7 @@ services:
       - 'traefik.http.middlewares.crowdsec-bar.plugin.bouncer.crowdsecAppsecEnabled=true'
       - 'traefik.http.middlewares.crowdsec-bar.plugin.bouncer.crowdsecAppsecHost=crowdsec:7422'
       - 'traefik.http.middlewares.crowdsec-bar.plugin.bouncer.crowdsecLapiKey=${CROWDSEC_API_KEY}'
-      - 'traefik.http.middlewares.crowdsec-bar.plugin.bouncer.banHTMLFilePath=/config/ban.html'
+      - 'traefik.http.middlewares.crowdsec-bar.plugin.bouncer.BanFilePath=/config/ban.html'
 
       - 'traefik.http.middlewares.authelia.forwardAuth.address=http://authelia:9091/api/authz/forward-auth'
       - 'traefik.http.middlewares.authelia.forwardAuth.trustForwardHeader=true'
@@ -87,6 +87,86 @@ services:
       traefik_proxy:
     user: 1000:1000
     restart: unless-stopped
+
+  traefik-log-agent:
+    image: hhftechnology/traefik-log-dashboard-agent:latest
+    container_name: traefik-log-agent
+    restart: unless-stopped
+    volumes:
+      - ${HOME}/dockers/dockers_data/traefik/config/logs:/logs:ro
+      - ${HOME}/dockers/dockers_data/traefik-log-dashboard/positions:/data
+    environment:
+      - TRAEFIK_LOG_DASHBOARD_ACCESS_PATH=/logs/access.log
+      - TRAEFIK_LOG_DASHBOARD_ERROR_PATH=/logs/traefik.log
+      - TRAEFIK_LOG_DASHBOARD_AUTH_TOKEN=${LOG_DASHBOARD_TOKEN}
+      - TRAEFIK_LOG_DASHBOARD_SYSTEM_MONITORING=true
+      - TRAEFIK_LOG_DASHBOARD_LOG_FORMAT=json
+    healthcheck:
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://localhost:5000/api/logs/status']
+      interval: 2m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      traefik_proxy:
+
+  traefik-log-dashboard:
+    image: hhftechnology/traefik-log-dashboard:latest
+    container_name: traefik-log-dashboard
+    restart: unless-stopped
+    volumes:
+      - ${HOME}/dockers/dockers_data/traefik-log-dashboard/dashboard:/app/data
+      - ${HOME}/dockers/dockers_data/traefik-log-dashboard/positions:/data
+    environment:
+      - AGENT_1_URL=http://traefik-log-agent:5000
+      - AGENT_1_TOKEN=${LOG_DASHBOARD_TOKEN}
+      - AGENT_1_NAME=Traefik
+      - NODE_ENV=production
+      - PORT=3000
+      - SHOW_DEMO_PAGE=false
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.${LOGDASH_SERVICE}.rule=Host(`${LOGDASH_HOST}`)'
+      - 'traefik.http.routers.${LOGDASH_SERVICE}.entrypoints=websecure'
+      - 'traefik.http.routers.${LOGDASH_SERVICE}.tls.certresolver=production'
+      - 'traefik.http.routers.${LOGDASH_SERVICE}.tls.domains[0].main=*.monib.xyz'
+      - 'traefik.http.routers.${LOGDASH_SERVICE}.middlewares=authelia@docker'
+      - 'traefik.http.services.${LOGDASH_SERVICE}.loadbalancer.server.port=3000'
+      - 'traefik.docker.network=traefik_proxy'
+    depends_on:
+      traefik-log-agent:
+        condition: service_healthy
+    networks:
+      traefik_proxy:
+
+
+  error-pages:
+    image: nginx:alpine
+    container_name: error-pages
+    restart: unless-stopped
+    volumes:
+      - ${HOME}/dockers/compose/traefik/error-pages/404.html:/usr/share/nginx/html/404.html:ro
+      - ${HOME}/dockers/compose/traefik/error-pages/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=traefik_proxy'
+      - 'traefik.http.services.error-pages.loadbalancer.server.port=80'
+
+      # Catch-all: any host with no matching router lands here
+      - 'traefik.http.routers.catchall.rule=HostRegexp(`^.+$`)'
+      - 'traefik.http.routers.catchall.priority=1'
+      - 'traefik.http.routers.catchall.entrypoints=websecure,websecure-public'
+      - 'traefik.http.routers.catchall.tls.certresolver=production'
+      - 'traefik.http.routers.catchall.tls.domains[0].main=*.monib.xyz'
+      - 'traefik.http.routers.catchall.service=error-pages'
+#      - 'traefik.http.routers.catchall.middlewares=crowdsec-bar@docker'
+
+      # Reusable middleware for 404s coming from your apps
+#      - 'traefik.http.middlewares.error-pages.errors.status=404'
+#      - 'traefik.http.middlewares.error-pages.errors.service=error-pages'
+#      - 'traefik.http.middlewares.error-pages.errors.query=/404.html'
+    networks:
+      traefik_proxy:
 
 networks:
   traefik_proxy:

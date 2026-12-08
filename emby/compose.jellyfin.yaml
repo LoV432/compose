@@ -13,6 +13,15 @@ services:
       - 'traefik.http.routers.${SERVICE_JELLYFIN}.tls.certresolver=production'
       - 'traefik.http.routers.${SERVICE_JELLYFIN}.tls.domains[0].main=*.monib.xyz'
       - 'traefik.docker.network=traefik_proxy'
+
+      - 'traefik.http.routers.emby-redirect.rule=Host(`emby.monib.xyz`)'
+      - 'traefik.http.routers.emby-redirect.entrypoints=websecure,websecure-public'
+      - 'traefik.http.routers.emby-redirect.tls.certresolver=production'
+      - 'traefik.http.routers.emby-redirect.tls.domains[0].main=*.monib.xyz'
+      - 'traefik.http.routers.emby-redirect.middlewares=emby-to-jellyfin'
+      - 'traefik.http.middlewares.emby-to-jellyfin.redirectregex.regex=^https?://emby\.monib\.xyz/(.*)'
+      - 'traefik.http.middlewares.emby-to-jellyfin.redirectregex.replacement=https://jellyfin.monib.xyz/$${1}'
+      - 'traefik.http.middlewares.emby-to-jellyfin.redirectregex.permanent=false'
     # ports:
     #   - 8097:8096
     volumes:

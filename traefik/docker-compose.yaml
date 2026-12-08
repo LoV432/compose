@@ -75,6 +75,9 @@ services:
     container_name: authelia
     volumes:
       - ${HOME}/dockers/compose/traefik/authelia/config:/config
+    environment:
+      # configuration.yml = generic settings (committed); private.yml = rules, hosts, secrets (gitignored)
+      - X_AUTHELIA_CONFIG=/config/configuration.yml,/config/private.yml
     security_opt:
       - no-new-privileges:true
     labels:

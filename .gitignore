@@ -2,7 +2,10 @@
 /emby/src
 *.sql
 *.env*
-/traefik/authelia
+/traefik/authelia/*
+!/traefik/authelia/config/
+/traefik/authelia/config/*
+!/traefik/authelia/config/configuration.yml
 crms/odoo/odoo_pg_pass
 cs2/dashboard-config/config.toml
 mitm/mitmproxy/

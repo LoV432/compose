@@ -1,0 +1,220 @@
+# Dynamic config rendered as a Go template by Traefik's file provider.
+# Hostnames and backend URLs come from the traefik container's environment
+# (traefik/routes.env, gitignored; see traefik/routes.env.example).
+# File edits hot-reload; env changes need `docker compose up -d traefik`.
+
+http:
+  middlewares:
+    redirect-www: &redirect-www
+      redirectRegex:
+        regex: '^https?://monib.xyz'
+        replacement: 'https://www.monib.xyz'
+        permanent: true
+
+    redirect-admin: &redirect-admin
+      redirectRegex:
+        regex: '^https?://{{ env "CMS_HOST" }}/$'
+        replacement: 'https://{{ env "CMS_HOST" }}/admin'
+        permanent: true
+
+    redirect-admin-pihole: &redirect-admin-pihole
+      redirectRegex:
+        regex: '^https?://{{ env "PIHOLE_HOST" }}/$'
+        replacement: 'https://{{ env "PIHOLE_HOST" }}/admin'
+        permanent: true
+
+    cors-allow-www-self: &cors-allow-www-self
+      headers:
+        accessControlAllowOriginList:
+          - 'https://www.monib.xyz'
+          - 'https://monib.xyz'
+        accessControlAllowMethods:
+          - 'GET'
+          - 'OPTIONS'
+          - 'PUT'
+          - 'POST'
+          - 'DELETE'
+          - 'PATCH'
+        accessControlAllowHeaders:
+          - '*'
+          - 'Authorization'
+        accessControlAllowCredentials: true
+    forwarded-proto-https:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Proto: 'https'
+
+  routers:
+    defaults: &defaults
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: production
+        domains:
+          - main: '*.monib.xyz'
+
+    router0:
+      <<: *defaults
+      service: openwrt
+      rule: Host(`{{ env "OPENWRT_HOST" }}`)
+
+    router1:
+      <<: *defaults
+      service: dumb-ap1
+      rule: Host(`{{ env "DUMBAP1_HOST" }}`)
+
+    router2:
+      <<: *defaults
+      service: flash-fiber
+      rule: Host(`{{ env "FLASHFIBER_HOST" }}`)
+
+    router3:
+      <<: *defaults
+      service: dumb-ap2
+      rule: Host(`{{ env "DUMBAP2_HOST" }}`)
+
+    pihole:
+      <<: *defaults
+      service: pihole
+      middlewares:
+        - 'redirect-admin-pihole'
+        - 'cors-allow-www-self'
+      rule: Host(`{{ env "PIHOLE_HOST" }}`)
+
+    dns:
+      <<: *defaults
+      service: dns
+      rule: Host(`{{ env "DNS_HOST" }}`)
+
+    monitor:
+      <<: *defaults
+      service: monitor
+      rule: Host(`{{ env "MONITOR_HOST" }}`)
+
+    pve:
+      <<: *defaults
+      service: pve
+      middlewares:
+        - 'cors-allow-www-self'
+      rule: Host(`{{ env "PVE_HOST" }}`)
+
+    fileserver:
+      <<: *defaults
+      service: fileserver
+      rule: Host(`{{ env "FILESERVER_HOST" }}`)
+
+    sgpo-traefik:
+      <<: *defaults
+      service: sgpo-traefik
+      middlewares:
+        - 'authelia@docker'
+      rule: Host(`{{ env "SGPO_TRAEFIK_HOST" }}`)
+
+    sgpo-cms:
+      <<: *defaults
+      service: sgpo-cms
+      middlewares:
+        - 'redirect-admin'
+      rule: Host(`{{ env "CMS_HOST" }}`)
+
+    sgpo-plausible:
+      <<: *defaults
+      service: sgpo-plausible
+      rule: Host(`{{ env "PLAUSIBLE_HOST" }}`)
+
+    singbox:
+      <<: *defaults
+      service: singbox
+      rule: Host(`{{ env "SINGBOX_HOST" }}`)
+
+    t3code:
+      <<: *defaults
+      service: t3code
+      middlewares:
+        - 'forwarded-proto-https'
+      rule: Host(`{{ env "T3CODE_HOST" }}`)
+
+    cliproxy:
+      <<: *defaults
+      service: cliproxy
+      rule: Host(`{{ env "CLIPROXY_HOST" }}`)
+
+  services:
+    singbox:
+      loadBalancer:
+        servers:
+          - url: '{{ env "SINGBOX_URL" }}'
+
+    openwrt:
+      loadBalancer:
+        servers:
+          - url: '{{ env "OPENWRT_URL" }}'
+        passHostHeader: true
+
+    dumb-ap1:
+      loadBalancer:
+        servers:
+          - url: '{{ env "DUMBAP1_URL" }}'
+        passHostHeader: false
+
+    flash-fiber:
+      loadBalancer:
+        servers:
+          - url: '{{ env "FLASHFIBER_URL" }}'
+        passHostHeader: false
+
+    dumb-ap2:
+      loadBalancer:
+        servers:
+          - url: '{{ env "DUMBAP2_URL" }}'
+        passHostHeader: false
+
+    pihole:
+      loadBalancer:
+        servers:
+          - url: '{{ env "PIHOLE_URL" }}'
+
+    dns:
+      loadBalancer:
+        servers:
+          - url: '{{ env "DNS_URL" }}'
+
+    monitor:
+      loadBalancer:
+        servers:
+          - url: '{{ env "MONITOR_URL" }}'
+
+    pve:
+      loadBalancer:
+        servers:
+          - url: '{{ env "PVE_URL" }}'
+
+    fileserver:
+      loadBalancer:
+        servers:
+          - url: '{{ env "FILESERVER_URL" }}'
+
+    sgpo-traefik:
+      loadBalancer:
+        servers:
+          - url: '{{ env "SGPO_TRAEFIK_URL" }}'
+
+    sgpo-cms:
+      loadBalancer:
+        servers:
+          - url: '{{ env "CMS_URL" }}'
+
+    sgpo-plausible:
+      loadBalancer:
+        servers:
+          - url: '{{ env "PLAUSIBLE_URL" }}'
+
+    t3code:
+      loadBalancer:
+        servers:
+          - url: '{{ env "T3CODE_URL" }}'
+
+    cliproxy:
+      loadBalancer:
+        servers:
+          - url: '{{ env "CLIPROXY_URL" }}'

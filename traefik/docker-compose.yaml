@@ -10,6 +10,9 @@ services:
       - '8000:8000'
       - '4434:4434'
       #- "8080:8080"
+    # Hostnames/backend URLs for config/dynamic_traefik.yaml (see routes.env.example)
+    env_file:
+      - routes.env
     environment:
       - 'CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}'
       - 'CF_API_EMAIL=${CF_API_EMAIL}'

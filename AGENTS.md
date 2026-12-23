@@ -54,6 +54,7 @@ Docker host 192.168.1.30 (was .22) · OpenWrt router 192.168.1.1 · dumb APs .10
 
 ## Scripts
 - `backup-cron.sh`: restic backup to `rclone:gdrive-backup:restic-backups`. Reads `~/.restic.env`. On Wed and Sat it also pulls OpenWrt sysupgrade backups (router + 2 APs) over SSH; the Pi-hole teleporter step is commented out. It always copies the sing-box config. Vaultwarden is stopped during the backup. Retention: 14 daily, 24 monthly. Any failure posts to Discord.
+- `docker-update.sh`: interactive updater. Lists all running containers with their update status (registry digest vs running image), then runs `docker compose pull && docker compose up -d` for the selected services, using the compose file from each container's labels. Needs `jq` and `curl`. Uses the login saved in `~/.docker/config.json` for higher Docker Hub limits (credential helpers are not supported). Never pass `--remove-orphans`: the `emby/` files share one project name.
 - `docker-down.sh`: runs `docker-compose down` on every `*.yaml` up to 2 levels below the current directory.
 
 ## Known issues (as of 2026-12-08)

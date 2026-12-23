@@ -1,0 +1,88 @@
+services:
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    hostname: jellyfin
+    container_name: jellyfin
+    environment:
+      - PUID=1000
+      - PGID=100
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.${SERVICE_JELLYFIN}.rule=Host(`${HOST_JELLYFIN}`)'
+      - 'traefik.http.routers.${SERVICE_JELLYFIN}.entrypoints=websecure,websecure-public'
+      - 'traefik.http.routers.${SERVICE_JELLYFIN}.tls.certresolver=production'
+      - 'traefik.http.routers.${SERVICE_JELLYFIN}.tls.domains[0].main=*.monib.xyz'
+      - 'traefik.docker.network=traefik_proxy'
+
+      - 'traefik.http.routers.emby-redirect.rule=Host(`emby.monib.xyz`)'
+      - 'traefik.http.routers.emby-redirect.entrypoints=websecure,websecure-public'
+      - 'traefik.http.routers.emby-redirect.tls.certresolver=production'
+      - 'traefik.http.routers.emby-redirect.tls.domains[0].main=*.monib.xyz'
+      - 'traefik.http.routers.emby-redirect.middlewares=emby-to-jellyfin'
+      - 'traefik.http.middlewares.emby-to-jellyfin.redirectregex.regex=^https?://emby\.monib\.xyz/(.*)'
+      - 'traefik.http.middlewares.emby-to-jellyfin.redirectregex.replacement=https://jellyfin.monib.xyz/$${1}'
+      - 'traefik.http.middlewares.emby-to-jellyfin.redirectregex.permanent=false'
+    # ports:
+    #   - 8097:8096
+    volumes:
+      - ${HOME}/dockers/dockers_data/jellyfin/:/config
+      - /mnt/media:/media
+      - ${HOME}/dockers/dockers_backup/jellyfin/:/config/data/data/backups
+    devices:
+      - /dev/dri:/dev/dri
+    networks:
+      - traefik_proxy
+    restart: unless-stopped
+
+  # emby:
+  #   #image: lov432/emby:latest
+  #   image: lscr.io/linuxserver/emby:latest
+  #   hostname: emby
+  #   container_name: emby
+  #   environment:
+  #     - PUID=1000
+  #     - PGID=100
+  #   #  - GIDLIST=100
+  #   labels:
+  #     - 'traefik.enable=true'
+  #     - 'traefik.http.routers.${SERVICE_EMBY}.rule=Host(`${HOST_EMBY}`) || Host(`${HOST_EMBY_2}`)'
+  #     - 'traefik.http.routers.${SERVICE_EMBY}.entrypoints=websecure,websecure-public'
+  #     - 'traefik.http.routers.${SERVICE_EMBY}.tls.certresolver=production'
+  #     - 'traefik.http.routers.${SERVICE_EMBY}.tls.domains[0].main=*.monib.xyz'
+  #     - 'traefik.docker.network=traefik_proxy'
+  #   # ports:
+  #   #   - 8096:8096
+  #   volumes:
+  #     - ${HOME}/dockers/dockers_data/emby/:/config
+  #     - ${HOME}/dockers/dockers_backup/emby/:/backups
+  #     - /mnt/media:/media
+  #     - ./cert:/usr/local/share/ca-certificates/
+  #   devices:
+  #     - /dev/dri:/dev/dri
+  #   entrypoint: ['bash', '-c', 'update-ca-certificates && /init']
+  #   networks:
+  #     - traefik_proxy
+  #   restart: unless-stopped
+
+  # cronemby:
+  #   build: .
+  #   container_name: cronemby
+  #   networks:
+  #     traefik_proxy:
+  #   environment:
+  #     - emby-domain=https://emby.monib.xyz
+  #     - emby-token=${EMBY_TOKEN}
+  #     - intro-scan-id=${EMBY_INTRO_ID}
+  #   labels:
+  #     - 'traefik.enable=true'
+  #     - 'traefik.http.routers.${SERVICE}.tls=true'
+  #     - 'traefik.http.routers.${SERVICE}.rule=Host(`${HOST}`)'
+  #     - 'traefik.http.routers.${SERVICE}.entrypoints=websecure'
+  #     - 'traefik.http.routers.${SERVICE}.tls.domains[0].main=${HOST}'
+  #     - 'traefik.http.services.${SERVICE}.loadbalancer.server.scheme=https'
+  #     - 'traefik.docker.network=traefik_proxy'
+  #   restart: unless-stopped
+
+networks:
+  traefik_proxy:
+    external: true

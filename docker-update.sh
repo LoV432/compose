@@ -5,7 +5,7 @@
 #
 # The compose file, project name and directory come from the labels compose puts
 # on each container, so it works from any directory and with several compose
-# files in one folder (emby/).
+# files in one folder.
 #
 # Only the tag in the compose file is checked: `app:latest` follows new
 # releases, `app:v1.2.3` stays on v1.2.3 until the file is edited.

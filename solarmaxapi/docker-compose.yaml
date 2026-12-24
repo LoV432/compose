@@ -6,6 +6,8 @@ services:
     environment:
       - SOURCE=modbus
       - MODBUS_HOST=${MODBUS_HOST}
+      - MODBUS_KEEP_OPEN=${MODBUS_KEEP_OPEN:-false}
+      - POLL_SECONDS=${POLL_SECONDS:-30}
       - USERNAME=${USERNAME}
       - PASSWORD=${PASSWORD}
       - GOODSTYPEID=${GOODSTYPEID}

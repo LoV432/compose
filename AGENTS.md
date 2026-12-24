@@ -50,7 +50,7 @@ Docker host 192.168.1.30 (was .22) · OpenWrt router 192.168.1.1 · dumb APs .10
 | cloudflared | cloudflared | — | `TOKEN` from .env. |
 | postgres | postgres:16, redis | — | Host ports 5432 and 6379. |
 | ventscape-scrapper | lov432/ventscapescrapper | — | `SYS_ADMIN` cap (headless browser). |
-| solarmaxapi | lov432/solarmaxapi | — | Solar inverter poller with Discord data and health webhooks. Reads the inverter's WiFi dongle over Modbus TCP (`MODBUS_HOST` in `.env`, read-only); the cloud login is used to map unknown fault bits, logged to `dockers_data/solarmaxapi/fault-mapping.jsonl`. |
+| solarmaxapi | lov432/solarmaxapi | — | Solar inverter poller with Discord data and health webhooks. Reads the inverter's WiFi dongle over Modbus TCP (`MODBUS_HOST` in `.env`, read-only); the cloud login is used to map unknown fault bits, logged to `dockers_data/solarmaxapi/fault-mapping.jsonl`. Also lets the SolarTouch app connect over the LAN (`APP_BRIDGE`, host networking, ports 502/tcp and 48899/udp; read-only unless `APP_ALLOW_WRITES=true`). |
 
 ## Scripts
 - `backup-cron.sh`: restic backup to `rclone:gdrive-backup:restic-backups`. Reads `~/.restic.env`. On Wed and Sat it also pulls OpenWrt sysupgrade backups (router + 2 APs) over SSH; the Pi-hole teleporter step is commented out. It always copies the sing-box config. Vaultwarden is stopped during the backup. Retention: 14 daily, 24 monthly. Any failure posts to Discord.

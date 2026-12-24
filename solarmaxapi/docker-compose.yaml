@@ -3,10 +3,15 @@ services:
     image: lov432/solarmaxapi:modbus-source
     container_name: solarmaxapi
     restart: unless-stopped
+    # The SolarTouch app finds the bridge with a broadcast, which needs host networking.
+    # Uses host ports 502/tcp and 48899/udp.
+    network_mode: host
     environment:
       - SOURCE=modbus
       - MODBUS_HOST=${MODBUS_HOST}
       - MODBUS_KEEP_OPEN=${MODBUS_KEEP_OPEN:-false}
+      - APP_BRIDGE=${APP_BRIDGE:-true}
+      - APP_ALLOW_WRITES=${APP_ALLOW_WRITES:-false}
       - POLL_SECONDS=${POLL_SECONDS:-30}
       - USERNAME=${USERNAME}
       - PASSWORD=${PASSWORD}

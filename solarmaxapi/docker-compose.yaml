@@ -1,9 +1,11 @@
 services:
   solarmax-api:
-    image: lov432/solarmaxapi:latest
+    image: lov432/solarmaxapi:modbus-source
     container_name: solarmaxapi
     restart: unless-stopped
     environment:
+      - SOURCE=modbus
+      - MODBUS_HOST=${MODBUS_HOST}
       - USERNAME=${USERNAME}
       - PASSWORD=${PASSWORD}
       - GOODSTYPEID=${GOODSTYPEID}
@@ -12,5 +14,7 @@ services:
       - TIMEZONE=${TIMEZONE}
       - DISCORD_WEBHOOK=${DISCORD_WEBHOOK}
       - DISCORD_HEALTH_WEBHOOK=${DISCORD_HEALTH_WEBHOOK}
+    volumes:
+      - ${HOME}/dockers/dockers_data/solarmaxapi:/app/data
     dns:
       - 1.1.1.1

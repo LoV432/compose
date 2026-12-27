@@ -3,16 +3,18 @@ services:
     image: lov432/solarmaxapi:modbus-source
     container_name: solarmaxapi
     restart: unless-stopped
-    # The SolarTouch app finds the bridge with a broadcast, which needs host networking.
-    # Uses host ports 502/tcp and 48899/udp, and 8095/tcp for the dashboard.
-    network_mode: host
+    networks:
+      - traefik_proxy
     environment:
       - SOURCE=modbus
       - MODBUS_HOST=${MODBUS_HOST}
       - MODBUS_KEEP_OPEN=${MODBUS_KEEP_OPEN:-false}
-      - APP_BRIDGE=${APP_BRIDGE:-true}
+      # Lets the SolarTouch app connect over WiFi. The app finds it with a broadcast,
+      # so turning it on also needs `network_mode: host` instead of `networks`, and
+      # `loadbalancer.server.url=http://192.168.1.30:8095` instead of `server.port`.
+      - APP_BRIDGE=false
       - APP_ALLOW_WRITES=${APP_ALLOW_WRITES:-false}
-      - DASHBOARD_PORT=${DASHBOARD_PORT:-8095}
+      - DASHBOARD_PORT=8095
       - POLL_SECONDS=${POLL_SECONDS:-30}
       - USERNAME=${USERNAME}
       - PASSWORD=${PASSWORD}
@@ -30,7 +32,10 @@ services:
       - 'traefik.http.routers.${SERVICE}.entrypoints=websecure'
       - 'traefik.http.routers.${SERVICE}.tls.certresolver=production'
       - 'traefik.http.routers.${SERVICE}.tls.domains[0].main=*.monib.xyz'
-      # Host networking, so Traefik can't reach it over traefik_proxy
-      - 'traefik.http.services.${SERVICE}.loadbalancer.server.url=http://192.168.1.30:${DASHBOARD_PORT:-8095}'
+      - 'traefik.http.services.${SERVICE}.loadbalancer.server.port=8095'
     dns:
       - 1.1.1.1
+
+networks:
+  traefik_proxy:
+    external: true

@@ -4,7 +4,7 @@ services:
     container_name: solarmaxapi
     restart: unless-stopped
     # The SolarTouch app finds the bridge with a broadcast, which needs host networking.
-    # Uses host ports 502/tcp and 48899/udp.
+    # Uses host ports 502/tcp and 48899/udp, and 8095/tcp for the dashboard.
     network_mode: host
     environment:
       - SOURCE=modbus
@@ -12,6 +12,7 @@ services:
       - MODBUS_KEEP_OPEN=${MODBUS_KEEP_OPEN:-false}
       - APP_BRIDGE=${APP_BRIDGE:-true}
       - APP_ALLOW_WRITES=${APP_ALLOW_WRITES:-false}
+      - DASHBOARD_PORT=${DASHBOARD_PORT:-8095}
       - POLL_SECONDS=${POLL_SECONDS:-30}
       - USERNAME=${USERNAME}
       - PASSWORD=${PASSWORD}
@@ -23,5 +24,13 @@ services:
       - DISCORD_HEALTH_WEBHOOK=${DISCORD_HEALTH_WEBHOOK}
     volumes:
       - ${HOME}/dockers/dockers_data/solarmaxapi:/app/data
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.${SERVICE}.rule=Host(`${HOST}`)'
+      - 'traefik.http.routers.${SERVICE}.entrypoints=websecure'
+      - 'traefik.http.routers.${SERVICE}.tls.certresolver=production'
+      - 'traefik.http.routers.${SERVICE}.tls.domains[0].main=*.monib.xyz'
+      # Host networking, so Traefik can't reach it over traefik_proxy
+      - 'traefik.http.services.${SERVICE}.loadbalancer.server.url=http://192.168.1.30:${DASHBOARD_PORT:-8095}'
     dns:
       - 1.1.1.1
